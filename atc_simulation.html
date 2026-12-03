@@ -4,231 +4,270 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Simulasi Animasi Sistem ATC Bandara</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root, html[data-theme="dark"] {
-      --background: #0b1120;
+      --bg: #0b1120;
       --content: #111827;
       --card: #1e293b;
       --border: #334155;
-      --card-border: #334155;
-      --foreground: #f8fafc;
-      --muted-foreground: #94a3b8;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
       --primary: #3b82f6;
-      --primary-foreground: #ffffff;
+      --primary-fg: #ffffff;
       --secondary: #273549;
-      --secondary-foreground: #e2e8f0;
+      --secondary-fg: #e2e8f0;
       --success: #22c55e;
       --warning: #f59e0b;
       --error: #ef4444;
     }
     html[data-theme="light"] {
-      --background: #f1f5f9;
+      --bg: #f1f5f9;
       --content: #f8fafc;
       --card: #ffffff;
       --border: #cbd5e1;
-      --card-border: #e2e8f0;
-      --foreground: #0f172a;
-      --muted-foreground: #64748b;
+      --fg: #0f172a;
+      --muted: #64748b;
       --primary: #2563eb;
-      --primary-foreground: #ffffff;
+      --primary-fg: #ffffff;
       --secondary: #e2e8f0;
-      --secondary-foreground: #1e293b;
+      --secondary-fg: #1e293b;
       --success: #16a34a;
       --warning: #d97706;
       --error: #dc2626;
     }
-    /* Offline fallback styles if CDN is unavailable */
     * { box-sizing: border-box; }
     body {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--background);
-      color: var(--foreground);
       margin: 0;
       padding: 16px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: 13px;
+      user-select: none;
     }
+    .wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    h1 { margin: 0; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .dot-live { width: 10px; height: 10px; border-radius: 50%; background: var(--success); display: inline-block; }
+    .sub { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+    button, input, select {
+      font-size: 12px;
+      border-radius: 8px;
+      padding: 6px 11px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--fg);
+    }
+    button { cursor: pointer; font-weight: 600; transition: opacity 0.15s; }
+    button:hover { opacity: 0.88; }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn-sec { background: var(--secondary); color: var(--secondary-fg); }
+    .btn-ok { border-color: var(--success); color: var(--success); background: transparent; }
+    .btn-warn { border-color: var(--warning); color: var(--warning); background: transparent; }
+    .narrator {
+      margin-top: 10px;
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-family: monospace;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--primary);
+      color: var(--primary-fg);
+      white-space: nowrap;
+    }
+    .manual-bar {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .grid-top { display: grid; grid-template-columns: 7fr 5fr; gap: 14px; }
+    .grid-bot { display: grid; grid-template-columns: 6fr 3fr 3fr; gap: 14px; }
+    @media (max-width: 960px) {
+      .grid-top, .grid-bot { grid-template-columns: 1fr; }
+    }
+    .canvas-box {
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--content);
+      overflow: hidden;
+    }
+    canvas { width: 100%; height: 330px; display: block; }
+    .legend { display: flex; gap: 12px; font-size: 12px; align-items: center; }
+    .leg-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+    .col-stack { display: flex; flex-direction: column; gap: 14px; }
+    .list-box { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--content);
+      border: 1px solid var(--border);
+      font-family: monospace;
+      font-size: 12px;
+    }
+    .item-active { border-color: var(--primary); font-weight: 700; }
+    .empty-box {
+      padding: 12px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      font-style: italic;
+    }
+    .mll-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    @media (max-width: 520px) { .mll-grid { grid-template-columns: 1fr; } }
+    .mll-card { background: var(--content); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+    .prio-3 { color: var(--error); border: 1px solid var(--error); padding: 1px 6px; border-radius: 4px; font-weight: 700; }
+    .prio-2 { color: var(--warning); border: 1px solid var(--warning); padding: 1px 6px; border-radius: 4px; font-weight: 700; }
+    .prio-1 { color: var(--primary); border: 1px solid var(--primary); padding: 1px 6px; border-radius: 4px; }
+    .mono { font-family: monospace; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .hidden { display: none !important; }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-3 sm:p-5 m-0 select-none">
-  <div class="max-w-7xl mx-auto space-y-4">
-
-    <!-- Header & Kontrol Utama -->
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 flex flex-col gap-3">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="inline-block w-2.5 h-2.5 rounded-full bg-[var(--success)] animate-pulse"></span>
-            <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">Simulasi Visual Air Traffic Control (ATC) Bandara</h1>
-          </div>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-            Visualisasi terpadu: Array &bull; Priority Queue &bull; Multi-Linked List &bull; BST &bull; Stack (LIFO)
-          </p>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <h1><span class="dot-live"></span> Simulasi Visual Air Traffic Control (ATC) Bandara</h1>
+          <p class="sub">100% Mandiri (Bisa Offline) &bull; Array &bull; Priority Queue &bull; Multi-Linked List &bull; BST &bull; Stack (LIFO)</p>
         </div>
-
-        <!-- Tombol Kontrol Simulasi -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btnAuto" onclick="toggleAutoDemo()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition flex items-center gap-1.5 cursor-pointer">
-            <span id="iconAuto">&#9654;</span>
-            <span id="labelAuto">Putar Demo Otomatis</span>
-          </button>
-          <button onclick="nextDemoStep()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition cursor-pointer">
-            Langkah Berikutnya &#8594;
-          </button>
-          <button onclick="resetSimulation()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--foreground)] transition cursor-pointer">
-            Reset
-          </button>
-          <button onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] cursor-pointer">
-            Tema &#9728;/&#9790;
-          </button>
-          <button onclick="toggleManualPanel()" class="sm:hidden px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] cursor-pointer">
-            Manual &#9662;
-          </button>
+        <div class="btn-row">
+          <button id="btnAuto" class="btn-primary" onclick="toggleAutoDemo()">&#10074;&#10074; Jeda Demo</button>
+          <button class="btn-sec" onclick="nextDemoStep()">Langkah Berikutnya &#8594;</button>
+          <button onclick="resetSimulation(false)">Reset</button>
+          <button onclick="toggleTheme()">Tema Gelap/Terang</button>
         </div>
       </div>
 
-      <!-- Banner Narasi Step Saat Ini -->
-      <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-3 py-2 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2 min-w-0">
-          <span id="stepBadge" class="shrink-0 px-2 py-0.5 rounded text-xs font-mono font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">SIAP</span>
-          <p id="narratorText" class="text-xs text-[var(--foreground)] truncate sm:whitespace-normal">
-            Klik "Putar Demo Otomatis" untuk melihat alur 5 struktur data bekerja, atau gunakan tombol kontrol manual di bawah.
-          </p>
+      <div class="narrator">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <span id="stepBadge" class="badge">LIVE</span>
+          <span id="narratorText" style="font-size:12px;">Animasi berjalan otomatis! Perhatikan pesawat berputar di udara, memotong antrean saat MAYDAY, mendarat di Runway MLL, dan masuk ke Arsip BST.</span>
         </div>
-        <span id="stepCounter" class="shrink-0 text-xs font-mono text-[var(--muted-foreground)]">Step 0/10</span>
+        <span id="stepCounter" class="mono muted">Step 1/10</span>
       </div>
 
-      <!-- Kontrol Aksi Manual -->
-      <div id="manualPanel" class="hidden sm:grid grid-cols-1 md:grid-cols-12 gap-2 pt-2 border-t border-[var(--card-border)]">
-        <div class="md:col-span-7 flex flex-wrap items-center gap-1.5">
-          <input id="inpFlight" type="text" placeholder="No (mis: GA-402)" value="GA-402" class="w-28 px-2.5 py-1.5 rounded-lg text-xs bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] font-mono uppercase" />
-          <select id="selType" class="px-2 py-1.5 rounded-lg text-xs bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] cursor-pointer"></select>
-          <select id="selPrio" class="px-2 py-1.5 rounded-lg text-xs bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] cursor-pointer">
+      <div class="manual-bar">
+        <div class="btn-row">
+          <input id="inpFlight" type="text" value="GA-402" class="mono" style="width:105px;text-transform:uppercase;" />
+          <select id="selType"></select>
+          <select id="selPrio">
             <option value="1">Lv 1 - Normal</option>
             <option value="2">Lv 2 - Pan-Pan (Medis)</option>
             <option value="3">Lv 3 - MAYDAY (Kritis)</option>
           </select>
-          <button onclick="manualEnqueue()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer">
-            + Masuk Udara (Queue)
-          </button>
+          <button class="btn-sec" onclick="manualEnqueue()">+ Masuk Udara (Queue)</button>
         </div>
-
-        <div class="md:col-span-5 flex flex-wrap items-center md:justify-end gap-1.5">
-          <button onclick="allocateOneRunway()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--success)] text-[var(--success)] hover:opacity-80 cursor-pointer">
-            &#9992; Alokasi Runway (MLL)
-          </button>
-          <button onclick="finishAllLandings()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--warning)] text-[var(--warning)] hover:opacity-80 cursor-pointer">
-            &#10003; Selesai Landing (BST)
-          </button>
+        <div class="btn-row">
+          <button class="btn-ok" onclick="allocateOneRunway()">&#9992; Alokasi Runway (MLL)</button>
+          <button class="btn-warn" onclick="finishAllLandings()">&#10003; Selesai Landing (BST)</button>
         </div>
       </div>
     </div>
 
-    <!-- Baris Utama: Canvas Radar Animasi + Priority Queue & MLL -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-
-      <!-- Canvas Animasi Udara & Landasan -->
-      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col gap-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Radar Udara (Holding Pattern) &amp; Landasan Pacu</span>
-          <div class="flex flex-wrap items-center gap-3 text-xs">
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[var(--error)] inline-block"></span>Lv 3 Mayday</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[var(--warning)] inline-block"></span>Lv 2 Medis</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[var(--primary)] inline-block"></span>Lv 1 Normal</span>
+    <div class="grid-top">
+      <div class="card">
+        <div class="row-between">
+          <strong style="font-size:12px;text-transform:uppercase;color:var(--muted);">Radar Udara (Holding Pattern) &amp; Landasan Pacu</strong>
+          <div class="legend">
+            <span><i class="leg-dot" style="background:var(--error)"></i>Lv 3 Mayday</span>
+            <span><i class="leg-dot" style="background:var(--warning)"></i>Lv 2 Medis</span>
+            <span><i class="leg-dot" style="background:var(--primary)"></i>Lv 1 Normal</span>
           </div>
         </div>
-        <div class="w-full overflow-hidden rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
-          <canvas id="simCanvas" class="w-full block" height="330"></canvas>
+        <div class="canvas-box">
+          <canvas id="simCanvas"></canvas>
         </div>
       </div>
 
-      <!-- Panel Kanan: 2. Priority Queue & 4. Multi-Linked List -->
-      <div class="lg:col-span-5 flex flex-col gap-4">
-
-        <!-- 2. PRIORITY QUEUE -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex-1 flex flex-col gap-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold">2. Priority Queue (Ruang Tunggu Udara)</span>
-            <span id="queueCountBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--content)] text-[var(--muted-foreground)]">0 pesawat</span>
+      <div class="col-stack">
+        <div class="card" style="flex:1;">
+          <div class="row-between">
+            <strong>2. Priority Queue (Ruang Tunggu Udara)</strong>
+            <span id="queueCountBadge" class="mono muted">0 pesawat</span>
           </div>
-          <p class="text-xs text-[var(--muted-foreground)]">Prioritas lebih tinggi memotong ke HEAD; level setara tetap FIFO.</p>
-          <div id="queueContainer" class="space-y-1.5 mt-1"></div>
+          <div class="muted" style="margin-top:2px;">Prioritas tinggi memotong ke HEAD; level setara tetap FIFO.</div>
+          <div id="queueContainer" class="list-box"></div>
         </div>
 
-        <!-- 4. MULTI-LINKED LIST (MLL) -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col gap-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold">4. Multi-Linked List (Peta Landasan)</span>
-            <span class="text-xs font-mono text-[var(--muted-foreground)]">Parent &#8594; Child</span>
+        <div class="card">
+          <div class="row-between">
+            <strong>4. Multi-Linked List (Peta Landasan)</strong>
+            <span class="mono muted">Parent &#8594; Child</span>
           </div>
-          <div id="mllContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-1"></div>
+          <div id="mllContainer" class="mll-grid"></div>
         </div>
-
       </div>
     </div>
 
-    <!-- Baris Bawah: 5. BST + 3. Stack LIFO + 1. Array Katalog -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-
-      <!-- 5. BINARY SEARCH TREE (BST) -->
-      <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col gap-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="grid-bot">
+      <div class="card">
+        <div class="row-between">
           <div>
-            <span class="text-xs font-bold">5. Binary Search Tree / BST (Buku Arsip Harian)</span>
-            <p class="text-xs text-[var(--muted-foreground)]">Terurut abjad Nomor Penerbangan &bull; Pencarian cepat O(log n)</p>
+            <strong>5. Binary Search Tree / BST (Buku Arsip Harian)</strong>
+            <div class="muted">Terurut abjad Nomor Penerbangan &bull; Pencarian cepat O(log n)</div>
           </div>
-          <div class="flex items-center gap-1.5">
-            <input id="inpSearchBST" type="text" placeholder="Cari (mis: LION-911)" class="w-32 px-2 py-1 rounded text-xs bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] font-mono uppercase" />
-            <button onclick="animateSearchBST()" class="px-2.5 py-1 rounded text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
-              Cari
-            </button>
+          <div class="btn-row">
+            <input id="inpSearchBST" type="text" placeholder="Cari (LION-911)" class="mono" style="width:130px;text-transform:uppercase;" />
+            <button class="btn-primary" onclick="animateSearchBST()">Cari</button>
           </div>
         </div>
-
-        <div id="bstSearchStatus" class="hidden text-xs px-2.5 py-1.5 rounded bg-[var(--content)] border border-[var(--card-border)] font-mono"></div>
-
-        <!-- Visual Pohon BST (SVG) -->
-        <div class="w-full overflow-x-auto rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
-          <svg id="bstSvg" class="w-full block" viewBox="0 0 520 210" preserveAspectRatio="xMidYMid meet"></svg>
+        <div id="bstSearchStatus" class="hidden mono" style="margin-top:8px;padding:6px 10px;border-radius:6px;background:var(--content);border:1px solid var(--border);font-size:12px;"></div>
+        <div class="canvas-box">
+          <svg id="bstSvg" viewBox="0 0 520 205" style="width:100%;height:205px;display:block;"></svg>
         </div>
-
-        <!-- Hasil In-Order Traversal -->
-        <div class="flex flex-wrap items-center gap-1.5 pt-1">
-          <span class="text-xs font-semibold text-[var(--muted-foreground)]">In-Order (A-Z):</span>
-          <div id="bstInOrderList" class="flex flex-wrap gap-1 text-xs font-mono"></div>
+        <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;">
+          <strong class="muted">In-Order (A-Z):</strong>
+          <div id="bstInOrderList" class="mono" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
         </div>
       </div>
 
-      <!-- 3. STACK (LIFO) LOG AKTIVITAS -->
-      <div class="lg:col-span-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col gap-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold">3. Stack LIFO (Log ATC)</span>
-          <button onclick="popStackLog()" class="px-2 py-0.5 rounded text-xs font-mono bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-80 cursor-pointer">
-            POP (Hapus Top)
-          </button>
+      <div class="card">
+        <div class="row-between">
+          <strong>3. Stack LIFO (Log ATC)</strong>
+          <button class="btn-sec" onclick="popStackLog()" style="padding:3px 8px;">POP</button>
         </div>
-        <p class="text-xs text-[var(--muted-foreground)]">Aktivitas terbaru berada paling atas (TOP).</p>
-        <div id="stackContainer" class="space-y-1.5 mt-1"></div>
+        <div class="muted" style="margin-top:2px;">Aktivitas terbaru di TOP.</div>
+        <div id="stackContainer" class="list-box"></div>
       </div>
 
-      <!-- 1. ARRAY KATALOG PESAWAT -->
-      <div class="lg:col-span-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col gap-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold">1. Array (Katalog Pesawat)</span>
-          <span id="catalogBadge" class="text-xs font-mono text-[var(--muted-foreground)]">catalog[3]</span>
+      <div class="card" style="display:flex;flex-direction:column;">
+        <div class="row-between">
+          <strong>1. Array (Katalog Pesawat)</strong>
+          <span id="catalogBadge" class="mono muted">catalog[3]</span>
         </div>
-        <p class="text-xs text-[var(--muted-foreground)]">Validasi tipe &amp; syarat panjang runway.</p>
-        <div id="arrayContainer" class="space-y-1 mt-1"></div>
-
-        <!-- Form Tambah Katalog -->
-        <div class="pt-2 mt-auto border-t border-[var(--card-border)] flex items-center gap-1">
-          <input id="inpNewType" type="text" placeholder="Tipe (CRJ)" class="w-20 px-2 py-1 rounded text-xs bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] font-mono uppercase" />
-          <input id="inpNewLen" type="number" placeholder="Meter" value="1600" class="w-20 px-2 py-1 rounded text-xs bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] font-mono" />
-          <button onclick="manualAddCatalog()" class="px-2 py-1 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer">
-            + Array
-          </button>
+        <div class="muted" style="margin-top:2px;">Validasi tipe &amp; syarat panjang runway.</div>
+        <div id="arrayContainer" class="list-box"></div>
+        <div style="margin-top:auto;padding-top:10px;border-top:1px solid var(--border);display:flex;gap:5px;">
+          <input id="inpNewType" type="text" placeholder="CRJ" class="mono" style="width:68px;text-transform:uppercase;" />
+          <input id="inpNewLen" type="number" value="1600" class="mono" style="width:74px;" />
+          <button class="btn-sec" onclick="manualAddCatalog()">+ Array</button>
         </div>
       </div>
-
     </div>
   </div>
 
@@ -247,313 +286,177 @@
     let autoTimer = null;
 
     const demoSteps = [
-      {
-        badge: "ARRAY",
-        desc: "Menambahkan tipe pesawat baru 'B737' (butuh runway 2.000m) ke Array Katalog.",
-        action: () => addCatalogItem("B737", 2000)
-      },
-      {
-        badge: "QUEUE #1",
-        desc: "GA-101 (A320) melapor masuk dengan status Level 1 (Normal) -> Masuk ke Priority Queue.",
-        action: () => enqueueFlight("GA-101", "A320", 1)
-      },
-      {
-        badge: "QUEUE #2",
-        desc: "SJ-202 (B777 - butuh 3.000m) melapor status Level 1 (Normal) -> Antre di belakang GA-101 (FIFO).",
-        action: () => enqueueFlight("SJ-202", "B777", 1)
-      },
-      {
-        badge: "PAN-PAN",
-        desc: "BATIK-303 (B737) melapor Level 2 (Darurat Medis)! Otomatis memotong ke depan pesawat Normal.",
-        action: () => enqueueFlight("BATIK-303", "B737", 2)
-      },
-      {
-        badge: "MAYDAY!",
-        desc: "LION-911 (ATR72) melapor Level 3 (MAYDAY Bahan Bakar Kritis)! Langsung melompat ke posisi HEAD (#1)!",
-        action: () => enqueueFlight("LION-911", "ATR72", 3)
-      },
-      {
-        badge: "FIFO LV.2",
-        desc: "CITI-404 (ATR72) melapor Level 2 (Medis) -> Berada di belakang BATIK-303 (FIFO sesama Level 2).",
-        action: () => enqueueFlight("CITI-404", "ATR72", 2)
-      },
-      {
-        badge: "MLL #1",
-        desc: "Alokasi Runway: LION-911 (HEAD) dicek ke Array (1.300m <= 2.200m) -> Mendarat di Runway 01 (Pendek)!",
-        action: () => allocateOneRunway()
-      },
-      {
-        badge: "MLL #2",
-        desc: "Alokasi Runway: BATIK-303 (2.000m) masuk ke Runway 02 (Panjang - 3.500m) yang sedang kosong!",
-        action: () => allocateOneRunway()
-      },
-      {
-        badge: "BST ARSIP",
-        desc: "Selesai Landing & Taxi: LION-911 & BATIK-303 keluar dari MLL -> Tersimpan terurut di pohon BST!",
-        action: () => finishAllLandings()
-      },
-      {
-        badge: "CEK ARRAY & BST",
-        desc: "Alokasi berikutnya + Pencarian O(log n) mencari riwayat 'LION-911' pada pohon Binary Search Tree!",
-        action: () => {
-          allocateOneRunway();
-          document.getElementById("inpSearchBST").value = "LION-911";
-          animateSearchBST();
-        }
-      }
+      { badge: "ARRAY", desc: "Menambahkan tipe pesawat baru 'B737' (butuh runway 2.000m) ke Array Katalog.", action: () => addCatalogItem("B737", 2000) },
+      { badge: "QUEUE #1", desc: "GA-101 (A320) melapor Level 1 (Normal) -> Masuk ke Priority Queue.", action: () => enqueueFlight("GA-101", "A320", 1) },
+      { badge: "QUEUE #2", desc: "SJ-202 (B777 - butuh 3.000m) melapor Level 1 (Normal) -> Antre di belakang GA-101 (FIFO).", action: () => enqueueFlight("SJ-202", "B777", 1) },
+      { badge: "PAN-PAN", desc: "BATIK-303 (B737) melapor Level 2 (Darurat Medis)! Memotong ke depan pesawat Normal.", action: () => enqueueFlight("BATIK-303", "B737", 2) },
+      { badge: "MAYDAY!", desc: "LION-911 (ATR72) melapor Level 3 (MAYDAY)! Langsung melompat ke posisi HEAD (#1)!", action: () => enqueueFlight("LION-911", "ATR72", 3) },
+      { badge: "FIFO LV.2", desc: "CITI-404 (ATR72) melapor Level 2 (Medis) -> Di belakang BATIK-303 (FIFO sesama Level 2).", action: () => enqueueFlight("CITI-404", "ATR72", 2) },
+      { badge: "MLL #1", desc: "Alokasi Runway: LION-911 dicek ke Array (1.300m <= 2.200m) -> Mendarat di Runway 01!", action: () => allocateOneRunway() },
+      { badge: "MLL #2", desc: "Alokasi Runway: BATIK-303 (2.000m) mendarat ke Runway 02 (Panjang - 3.500m)!", action: () => allocateOneRunway() },
+      { badge: "BST ARSIP", desc: "Selesai Landing: LION-911 & BATIK-303 keluar dari MLL -> Masuk terurut ke pohon BST!", action: () => finishAllLandings() },
+      { badge: "BST O(log n)", desc: "Alokasi berikutnya + Pencarian cepat O(log n) mencari 'LION-911' di pohon BST!", action: () => { allocateOneRunway(); document.getElementById("inpSearchBST").value = "LION-911"; animateSearchBST(); } }
     ];
 
     function toggleTheme() {
-      const html = document.documentElement;
-      const next = html.getAttribute("data-theme") === "light" ? "dark" : "light";
-      html.setAttribute("data-theme", next);
+      const h = document.documentElement;
+      h.setAttribute("data-theme", h.getAttribute("data-theme") === "light" ? "dark" : "light");
       renderAll();
     }
 
     function getThemeColors() {
       const s = getComputedStyle(document.documentElement);
-      const pick = (name, fallback) => s.getPropertyValue(name).trim() || fallback;
+      const p = (k, d) => s.getPropertyValue(k).trim() || d;
       return {
-        bg: pick('--background', '#0b1120'),
-        content: pick('--content', '#111827'),
-        card: pick('--card', '#1e293b'),
-        border: pick('--border', '#334155'),
-        cardBorder: pick('--card-border', '#334155'),
-        fg: pick('--foreground', '#f8fafc'),
-        muted: pick('--muted-foreground', '#94a3b8'),
-        primary: pick('--primary', '#3b82f6'),
-        success: pick('--success', '#22c55e'),
-        warning: pick('--warning', '#f59e0b'),
-        error: pick('--error', '#ef4444')
+        card: p('--card', '#1e293b'),
+        content: p('--content', '#111827'),
+        border: p('--border', '#334155'),
+        fg: p('--fg', '#f8fafc'),
+        muted: p('--muted', '#94a3b8'),
+        primary: p('--primary', '#3b82f6'),
+        success: p('--success', '#22c55e'),
+        warning: p('--warning', '#f59e0b'),
+        error: p('--error', '#ef4444')
       };
     }
 
-    function prioColor(prio, c) {
-      if (prio === 3) return c.error;
-      if (prio === 2) return c.warning;
-      return c.primary;
-    }
-
-    function prioBadgeClass(prio) {
-      if (prio === 3) return "border border-[var(--error)] text-[var(--error)] font-bold";
-      if (prio === 2) return "border border-[var(--warning)] text-[var(--warning)] font-semibold";
-      return "border border-[var(--primary)] text-[var(--primary)]";
-    }
-
-    function prioShortText(prio) {
-      if (prio === 3) return "LV.3 MAYDAY";
-      if (prio === 2) return "LV.2 MEDIS";
-      return "LV.1 NORMAL";
-    }
+    function prioColor(prio, c) { return prio === 3 ? c.error : (prio === 2 ? c.warning : c.primary); }
+    function prioClass(prio) { return prio === 3 ? "prio-3" : (prio === 2 ? "prio-2" : "prio-1"); }
+    function prioShortText(prio) { return prio === 3 ? "LV.3 MAYDAY" : (prio === 2 ? "LV.2 MEDIS" : "LV.1 NORMAL"); }
 
     function pushStackLog(msg) {
-      activityStack.unshift({ id: Date.now() + Math.random(), msg });
+      activityStack.unshift({ id: Math.random(), msg });
       if (activityStack.length > 7) activityStack.pop();
     }
 
     function popStackLog() {
-      if (activityStack.length === 0) {
-        setNarrator("STACK", "Stack Log sudah kosong, tidak ada elemen TOP untuk di-POP.");
-        return;
-      }
-      const removed = activityStack.shift();
-      setNarrator("STACK POP", `Elemen TOP dihapus: "${removed.msg}"`);
+      if (!activityStack.length) { setNarrator("STACK", "Stack Log sudah kosong."); return; }
+      const r = activityStack.shift();
+      setNarrator("STACK POP", `Elemen TOP dihapus: "${r.msg}"`);
       renderAll();
     }
 
     function addCatalogItem(type, minRunway) {
       type = type.trim().toUpperCase();
       if (!type || minRunway <= 0) return false;
-      if (catalog.some(item => item.type === type)) {
-        setNarrator("ARRAY", `Tipe pesawat ${type} sudah terdaftar di Array Katalog.`);
-        return false;
-      }
+      if (catalog.some(i => i.type === type)) return false;
       catalog.push({ type, minRunway });
       highlightedCatalogType = type;
-      pushStackLog(`[KATALOG] +${type} (min ${minRunway}m)`);
+      pushStackLog(`[KATALOG] +${type} (${minRunway}m)`);
       syncTypeDropdown();
       renderAll();
       return true;
     }
 
     function getRequiredRunway(type) {
-      const found = catalog.find(c => c.type === type);
-      return found ? found.minRunway : -1;
+      const f = catalog.find(c => c.type === type);
+      return f ? f.minRunway : -1;
     }
 
     function enqueueFlight(flightNum, type, priority) {
       flightNum = flightNum.trim().toUpperCase();
-      if (!flightNum) return;
       const req = getRequiredRunway(type);
-      if (req === -1) {
-        setNarrator("DITOLAK", `Tipe ${type} tidak ada di Array Katalog!`);
-        return;
-      }
+      if (!flightNum || req === -1) return;
       highlightedCatalogType = type;
-      const node = { id: Date.now() + Math.random(), flightNum, type, priority, req };
-
+      const node = { id: Math.random(), flightNum, type, priority, req };
       let idx = 0;
-      while (idx < priorityQueue.length && priorityQueue[idx].priority >= priority) {
-        idx++;
-      }
+      while (idx < priorityQueue.length && priorityQueue[idx].priority >= priority) idx++;
       priorityQueue.splice(idx, 0, node);
 
       visualPlanes.push({
-        id: node.id,
-        flightNum,
-        type,
-        priority,
+        id: node.id, flightNum, type, priority,
         state: 'holding',
         angle: -Math.PI / 2 - idx * 0.85,
-        x: 0,
-        y: 0,
-        targetRunwayIdx: -1,
-        progress: 0
+        x: 0, y: 0, targetRunwayIdx: -1, progress: 0
       });
-
-      pushStackLog(`[UDARA] ${flightNum} (${type}) ${prioShortText(priority)}`);
+      pushStackLog(`[UDARA] ${flightNum} (${type}) Lv.${priority}`);
       renderAll();
     }
 
     function allocateOneRunway() {
-      if (priorityQueue.length === 0) {
-        setNarrator("INFO", "Holding Pattern kosong — tidak ada pesawat di udara.");
-        return;
-      }
-
-      const candidate = priorityQueue[0];
-      highlightedCatalogType = candidate.type;
+      if (!priorityQueue.length) { setNarrator("INFO", "Holding Pattern sedang kosong."); return; }
+      const cand = priorityQueue[0];
+      highlightedCatalogType = cand.type;
 
       for (let i = 0; i < runways.length; i++) {
         const rw = runways[i];
-        if (rw.activeFlight === null) {
-          if (rw.length >= candidate.req) {
+        if (!rw.activeFlight) {
+          if (rw.length >= cand.req) {
             priorityQueue.shift();
-            rw.activeFlight = {
-              id: candidate.id,
-              flightNum: candidate.flightNum,
-              type: candidate.type,
-              priority: candidate.priority,
-              req: candidate.req
-            };
-
-            const vp = visualPlanes.find(p => p.id === candidate.id);
+            rw.activeFlight = { ...cand };
+            const vp = visualPlanes.find(p => p.id === cand.id);
             if (vp) {
               vp.state = 'landing';
-              vp.startX = vp.x;
-              vp.startY = vp.y;
-              vp.targetRunwayIdx = i;
-              vp.progress = 0;
+              vp.startX = vp.x; vp.startY = vp.y;
+              vp.targetRunwayIdx = i; vp.progress = 0;
             }
-
-            pushStackLog(`[MLL RUNWAY] ${candidate.flightNum} -> ${rw.shortName}`);
-            setNarrator("MLL ALOKASI", `${candidate.flightNum} (${candidate.type}, butuh ${candidate.req}m) mendarat di ${rw.name}!`);
+            pushStackLog(`[MLL] ${cand.flightNum} -> ${rw.shortName}`);
+            setNarrator("MLL ALOKASI", `${cand.flightNum} (${cand.type}) mendarat di ${rw.name}!`);
             renderAll();
             return;
           } else {
-            rejectedFlash = {
-              runwayIdx: i,
-              text: `Ditolak Array: ${candidate.type} butuh ${candidate.req}m > ${rw.length}m`,
-              timer: 110
-            };
+            rejectedFlash = { runwayIdx: i, text: `Ditolak Array: ${cand.type} butuh ${cand.req}m > ${rw.length}m`, timer: 110 };
           }
         }
       }
-
-      setNarrator("TUNGGU RUNWAY", `Tidak ada landasan kosong yang cukup panjang untuk ${candidate.flightNum} (${candidate.type} butuh ${candidate.req}m).`);
+      setNarrator("TUNGGU", `Belum ada landasan kosong yang cukup untuk ${cand.flightNum} (${cand.req}m).`);
       renderAll();
     }
 
-    function insertBSTNode(root, flight) {
-      if (!root) {
-        return {
-          flightNum: flight.flightNum,
-          type: flight.type,
-          priority: flight.priority,
-          left: null,
-          right: null
-        };
-      }
-      if (flight.flightNum < root.flightNum) {
-        root.left = insertBSTNode(root.left, flight);
-      } else if (flight.flightNum > root.flightNum) {
-        root.right = insertBSTNode(root.right, flight);
-      }
+    function insertBSTNode(root, f) {
+      if (!root) return { flightNum: f.flightNum, type: f.type, priority: f.priority, left: null, right: null };
+      if (f.flightNum < root.flightNum) root.left = insertBSTNode(root.left, f);
+      else if (f.flightNum > root.flightNum) root.right = insertBSTNode(root.right, f);
       return root;
     }
 
     function finishAllLandings() {
       let count = 0;
-      runways.forEach((rw) => {
-        if (rw.activeFlight !== null) {
+      runways.forEach(rw => {
+        if (rw.activeFlight) {
           count++;
           const cf = rw.activeFlight;
           bstRoot = insertBSTNode(bstRoot, cf);
-          pushStackLog(`[ARSIP BST] ${cf.flightNum} selesai taxi`);
-
+          pushStackLog(`[ARSIP BST] ${cf.flightNum} selesai`);
           const vp = visualPlanes.find(p => p.id === cf.id);
-          if (vp) {
-            vp.state = 'departing';
-            vp.progress = 0;
-          }
+          if (vp) { vp.state = 'departing'; vp.progress = 0; }
           rw.activeFlight = null;
         }
       });
-
-      if (count === 0) {
-        setNarrator("INFO", "Semua landasan sedang kosong — belum ada pesawat yang mendarat.");
-      } else {
-        setNarrator("MLL -> BST", `${count} pesawat selesai taxi, keluar dari MLL (Child = nullptr), dan masuk ke pohon BST.`);
-      }
+      if (count > 0) setNarrator("MLL -> BST", `${count} pesawat selesai taxi dan masuk ke pohon BST.`);
       renderAll();
     }
 
     function animateSearchBST() {
-      const query = document.getElementById("inpSearchBST").value.trim().toUpperCase();
-      const statusEl = document.getElementById("bstSearchStatus");
-      if (!query) return;
-
-      statusEl.classList.remove("hidden");
+      const q = document.getElementById("inpSearchBST").value.trim().toUpperCase();
+      const el = document.getElementById("bstSearchStatus");
+      if (!q) return;
+      el.classList.remove("hidden");
       highlightedBSTPath = [];
       bstTargetFound = null;
+      if (!bstRoot) { el.textContent = "Arsip BST masih kosong."; renderBST(); return; }
 
-      if (!bstRoot) {
-        statusEl.textContent = `[!] Arsip BST masih kosong. Daratkan & selesaikan pesawat terlebih dahulu.`;
-        renderBST();
-        return;
-      }
-
-      let steps = [];
-      let curr = bstRoot;
+      let steps = [], curr = bstRoot;
       while (curr) {
         steps.push(curr.flightNum);
-        if (query === curr.flightNum) break;
-        curr = query < curr.flightNum ? curr.left : curr.right;
+        if (q === curr.flightNum) break;
+        curr = q < curr.flightNum ? curr.left : curr.right;
       }
-
       let i = 0;
-      statusEl.textContent = `Mencari "${query}" dari ROOT...`;
-
-      const timer = setInterval(() => {
+      const t = setInterval(() => {
         if (i < steps.length) {
           highlightedBSTPath.push(steps[i]);
-          const nodeName = steps[i];
-          if (nodeName === query) {
-            bstTargetFound = query;
-            statusEl.textContent = `DITEMUKAN! "${query}" dalam ${steps.length} langkah perbandingan O(log n).`;
-            pushStackLog(`[BST SEARCH] "${query}" ditemukan (${steps.length} cek)`);
-            renderStack();
+          if (steps[i] === q) {
+            bstTargetFound = q;
+            el.textContent = `DITEMUKAN! "${q}" dalam ${steps.length} langkah O(log n).`;
           } else {
-            const dir = query < nodeName ? "KIRI (<)" : "KANAN (>)";
-            statusEl.textContent = `Cek ${nodeName} -> "${query}" ke cabang ${dir}...`;
+            el.textContent = `Cek ${steps[i]} -> lanjut ke ${q < steps[i] ? "KIRI" : "KANAN"}...`;
           }
           renderBST();
           i++;
         } else {
-          clearInterval(timer);
-          if (!bstTargetFound) {
-            statusEl.textContent = `TIDAK DITEMUKAN: "${query}" tidak ada di arsip (${steps.length} langkah cek).`;
-          }
+          clearInterval(t);
+          if (!bstTargetFound) el.textContent = `"${q}" tidak ditemukan di arsip.`;
         }
       }, 450);
     }
@@ -567,194 +470,131 @@
 
     function renderArray() {
       document.getElementById("catalogBadge").textContent = `catalog[${catalog.length}]`;
-      const el = document.getElementById("arrayContainer");
-      el.innerHTML = catalog.map((c, idx) => {
-        const active = highlightedCatalogType === c.type;
-        return `
-          <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-mono border transition ${
-            active ? 'bg-[var(--content)] border-[var(--primary)] font-bold' : 'bg-[var(--background)] border-[var(--card-border)]'
-          }">
-            <span>[${idx}] ${c.type}</span>
-            <span class="text-[var(--muted-foreground)]">min ${c.minRunway}m</span>
-          </div>
-        `;
-      }).join("");
+      document.getElementById("arrayContainer").innerHTML = catalog.map((c, i) => `
+        <div class="item-row ${highlightedCatalogType === c.type ? 'item-active' : ''}">
+          <span>[${i}] ${c.type}</span>
+          <span class="muted">min ${c.minRunway}m</span>
+        </div>
+      `).join("");
     }
 
     function renderQueue() {
       document.getElementById("queueCountBadge").textContent = `${priorityQueue.length} pesawat`;
       const el = document.getElementById("queueContainer");
-      if (priorityQueue.length === 0) {
-        el.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] italic py-3 text-center border border-dashed border-[var(--card-border)] rounded-lg">[Holding Pattern Kosong]</div>`;
-        return;
-      }
-      el.innerHTML = priorityQueue.map((p, idx) => `
-        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-xs">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="font-mono font-bold text-[var(--muted-foreground)]">${idx + 1}.</span>
-            <span class="font-mono font-bold truncate">${p.flightNum}</span>
-            <span class="text-[var(--muted-foreground)] font-mono">(${p.type} &bull; ${p.req}m)</span>
-            ${idx === 0 ? `<span class="px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-mono text-xs">HEAD</span>` : ''}
-          </div>
-          <span class="shrink-0 px-2 py-0.5 rounded text-xs font-mono ${prioBadgeClass(p.priority)}">${prioShortText(p.priority)}</span>
+      if (!priorityQueue.length) { el.innerHTML = `<div class="empty-box">[Holding Pattern Kosong]</div>`; return; }
+      el.innerHTML = priorityQueue.map((p, i) => `
+        <div class="item-row">
+          <span>${i + 1}. <strong>${p.flightNum}</strong> (${p.type}) ${i === 0 ? '<span class="badge">HEAD</span>' : ''}</span>
+          <span class="${prioClass(p.priority)}">${prioShortText(p.priority)}</span>
         </div>
       `).join("");
     }
 
     function renderMLL() {
-      const el = document.getElementById("mllContainer");
-      el.innerHTML = runways.map((rw, idx) => {
-        const cf = rw.activeFlight;
-        return `
-          <div class="rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-2.5 flex flex-col gap-1.5">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-bold">${rw.shortName}</span>
-              <span class="font-mono text-[var(--muted-foreground)]">${rw.length}m</span>
-            </div>
-            <div class="text-xs text-[var(--muted-foreground)] font-mono flex items-center gap-1">
-              <span>Child &#8595;</span>
-              <span>${idx === 0 ? '(next &#8594; Runway 02)' : '(next &#8594; nullptr)'}</span>
-            </div>
-            ${
-              cf
-                ? `<div class="px-2 py-1.5 rounded bg-[var(--card)] border border-[var(--success)] text-xs flex items-center justify-between">
-                     <span class="font-mono font-bold">${cf.flightNum} (${cf.type})</span>
-                     <span class="text-xs font-mono ${prioBadgeClass(cf.priority)} px-1.5 rounded">Lv.${cf.priority}</span>
-                   </div>`
-                : `<div class="px-2 py-1.5 rounded bg-[var(--background)] border border-dashed border-[var(--card-border)] text-xs font-mono text-[var(--muted-foreground)] text-center">
-                     nullptr (KOSONG)
-                   </div>`
-            }
+      document.getElementById("mllContainer").innerHTML = runways.map((rw, idx) => `
+        <div class="mll-card">
+          <div class="row-between mono" style="font-size:12px;">
+            <strong>${rw.shortName}</strong>
+            <span class="muted">${rw.length}m</span>
           </div>
-        `;
-      }).join("");
+          <div class="muted mono" style="margin:4px 0;">Child &#8595; ${idx === 0 ? '(next &#8594; RW 02)' : '(next &#8594; null)'}</div>
+          ${rw.activeFlight
+            ? `<div class="item-row" style="border-color:var(--success);"><strong>${rw.activeFlight.flightNum}</strong><span class="${prioClass(rw.activeFlight.priority)}">Lv.${rw.activeFlight.priority}</span></div>`
+            : `<div class="empty-box" style="padding:6px;">nullptr (KOSONG)</div>`}
+        </div>
+      `).join("");
     }
 
     function renderStack() {
       const el = document.getElementById("stackContainer");
-      if (activityStack.length === 0) {
-        el.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] italic py-3 text-center border border-dashed border-[var(--card-border)] rounded-lg">[Stack Kosong]</div>`;
-        return;
-      }
-      el.innerHTML = activityStack.map((item, idx) => `
-        <div class="px-2.5 py-1.5 rounded-lg text-xs font-mono border ${
-          idx === 0
-            ? 'bg-[var(--content)] border-[var(--primary)] font-semibold'
-            : 'bg-[var(--background)] border-[var(--card-border)] text-[var(--muted-foreground)]'
-        } flex items-center justify-between gap-2">
-          <span class="truncate">${item.msg}</span>
-          ${idx === 0 ? `<span class="shrink-0 px-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs">TOP</span>` : ''}
+      if (!activityStack.length) { el.innerHTML = `<div class="empty-box">[Stack Kosong]</div>`; return; }
+      el.innerHTML = activityStack.map((it, i) => `
+        <div class="item-row ${i === 0 ? 'item-active' : ''}">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${it.msg}</span>
+          ${i === 0 ? '<span class="badge">TOP</span>' : ''}
         </div>
       `).join("");
     }
 
     function renderBST() {
       const svg = document.getElementById("bstSvg");
-      const inOrderEl = document.getElementById("bstInOrderList");
+      const inEl = document.getElementById("bstInOrderList");
       const c = getThemeColors();
+      const ord = [];
+      (function tr(n) { if (!n) return; tr(n.left); ord.push(n); tr(n.right); })(bstRoot);
 
-      const ordered = [];
-      (function traverse(node) {
-        if (!node) return;
-        traverse(node.left);
-        ordered.push(node);
-        traverse(node.right);
-      })(bstRoot);
-
-      if (ordered.length === 0) {
-        inOrderEl.innerHTML = `<span class="text-[var(--muted-foreground)] italic">Belum ada data arsip</span>`;
-        svg.innerHTML = `<text x="260" y="110" text-anchor="middle" fill="${c.muted}" font-size="12" font-family="monospace">[Pohon BST Masih Kosong — Selesaikan Pendaratan Dulu]</text>`;
+      if (!ord.length) {
+        inEl.innerHTML = `<span class="muted">Belum ada data arsip</span>`;
+        svg.innerHTML = `<text x="260" y="108" text-anchor="middle" fill="${c.muted}" font-size="12" font-family="monospace">[Pohon BST Kosong — Menunggu Pesawat Selesai Landing]</text>`;
         return;
       }
 
-      inOrderEl.innerHTML = ordered.map(n => `
-        <span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)]">${n.flightNum}</span>
-      `).join(` <span class="text-[var(--muted-foreground)]">&#8594;</span> `);
-
-      const nodes = [];
-      const edges = [];
-      function layout(node, x, y, spread, depth) {
-        if (!node) return;
-        const clampedY = Math.min(y, 185);
-        nodes.push({ ...node, x, y: clampedY, depth });
-        const nextSpread = Math.max(spread * 0.52, 42);
-        const nextY = Math.min(clampedY + 54, 185);
-        if (node.left) {
-          edges.push({ x1: x, y1: clampedY, x2: x - spread, y2: nextY });
-          layout(node.left, x - spread, nextY, nextSpread, depth + 1);
-        }
-        if (node.right) {
-          edges.push({ x1: x, y1: clampedY, x2: x + spread, y2: nextY });
-          layout(node.right, x + spread, nextY, nextSpread, depth + 1);
-        }
+      inEl.innerHTML = ord.map(n => `<span class="item-row" style="padding:2px 7px;">${n.flightNum}</span>`).join(" &#8594; ");
+      const nodes = [], edges = [];
+      function lay(n, x, y, sp) {
+        if (!n) return;
+        const cy = Math.min(y, 180);
+        nodes.push({ ...n, x, y: cy });
+        const nsp = Math.max(sp * 0.52, 42), ny = Math.min(cy + 52, 180);
+        if (n.left) { edges.push({ x1: x, y1: cy, x2: x - sp, y2: ny }); lay(n.left, x - sp, ny, nsp); }
+        if (n.right) { edges.push({ x1: x, y1: cy, x2: x + sp, y2: ny }); lay(n.right, x + sp, ny, nsp); }
       }
-      layout(bstRoot, 260, 34, 120, 0);
+      lay(bstRoot, 260, 32, 120);
 
-      let html = "";
-      edges.forEach(e => {
-        html += `<line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${c.border}" stroke-width="2" />`;
-      });
-
-      nodes.forEach(n => {
-        const isTarget = bstTargetFound === n.flightNum;
-        const inPath = highlightedBSTPath.includes(n.flightNum);
-        const strokeColor = isTarget ? c.success : (inPath ? c.warning : prioColor(n.priority, c));
-        const fillColor = isTarget ? c.success : c.card;
-        const textColor = isTarget ? '#ffffff' : c.fg;
-
-        html += `
-          <g>
-            <rect x="${n.x - 42}" y="${n.y - 15}" width="84" height="30" rx="8" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${inPath || isTarget ? 3 : 2}" />
-            <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" fill="${textColor}" font-size="12" font-family="monospace" font-weight="bold">${n.flightNum}</text>
-          </g>
-        `;
-      });
-
-      svg.innerHTML = html;
+      let s = edges.map(e => `<line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${c.border}" stroke-width="2"/>`).join("");
+      s += nodes.map(n => {
+        const hit = bstTargetFound === n.flightNum;
+        const path = highlightedBSTPath.includes(n.flightNum);
+        const st = hit ? c.success : (path ? c.warning : prioColor(n.priority, c));
+        return `<g>
+          <rect x="${n.x - 42}" y="${n.y - 14}" width="84" height="28" rx="7" fill="${hit ? c.success : c.card}" stroke="${st}" stroke-width="${hit || path ? 3 : 2}"/>
+          <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" fill="${hit ? '#fff' : c.fg}" font-size="12" font-family="monospace" font-weight="bold">${n.flightNum}</text>
+        </g>`;
+      }).join("");
+      svg.innerHTML = s;
     }
 
-    function renderAll() {
-      renderArray();
-      renderQueue();
-      renderMLL();
-      renderStack();
-      renderBST();
-    }
+    function renderAll() { renderArray(); renderQueue(); renderMLL(); renderStack(); renderBST(); }
 
     const canvas = document.getElementById("simCanvas");
     const ctx = canvas.getContext("2d");
+    let cw = 680, ch = 330;
 
     function resizeCanvas() {
-      const rect = canvas.parentElement.getBoundingClientRect();
+      const r = canvas.parentElement.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.max(320, Math.floor(rect.width)) * dpr;
-      canvas.height = 330 * dpr;
+      cw = Math.max(320, Math.floor(r.width || 680));
+      ch = 330;
+      canvas.width = cw * dpr;
+      canvas.height = ch * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function drawAirplaneIcon(x, y, angleRad, color, scale = 1) {
+    function drawRoundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawAirplaneIcon(x, y, ang, col, sc = 1) {
       ctx.save();
       ctx.translate(x, y);
-      ctx.rotate(angleRad);
-      ctx.scale(scale, scale);
-      ctx.fillStyle = color;
+      ctx.rotate(ang);
+      ctx.scale(sc, sc);
+      ctx.fillStyle = col;
       ctx.beginPath();
-      ctx.moveTo(12, 0);
-      ctx.lineTo(3, -2.5);
-      ctx.lineTo(-2, -10);
-      ctx.lineTo(-5, -10);
-      ctx.lineTo(-3, -2.5);
-      ctx.lineTo(-9, -2);
-      ctx.lineTo(-11, -5.5);
-      ctx.lineTo(-13, -5.5);
-      ctx.lineTo(-11.5, 0);
-      ctx.lineTo(-13, 5.5);
-      ctx.lineTo(-11, 5.5);
-      ctx.lineTo(-9, 2);
-      ctx.lineTo(-3, 2.5);
-      ctx.lineTo(-5, 10);
-      ctx.lineTo(-2, 10);
-      ctx.lineTo(3, 2.5);
+      ctx.moveTo(12, 0); ctx.lineTo(3, -2.5); ctx.lineTo(-2, -10); ctx.lineTo(-5, -10);
+      ctx.lineTo(-3, -2.5); ctx.lineTo(-9, -2); ctx.lineTo(-11, -5.5); ctx.lineTo(-13, -5.5);
+      ctx.lineTo(-11.5, 0); ctx.lineTo(-13, 5.5); ctx.lineTo(-11, 5.5); ctx.lineTo(-9, 2);
+      ctx.lineTo(-3, 2.5); ctx.lineTo(-5, 10); ctx.lineTo(-2, 10); ctx.lineTo(3, 2.5);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
@@ -763,27 +603,18 @@
     let tick = 0;
     function animateFrame() {
       tick++;
-      const w = canvas.width / (window.devicePixelRatio || 1);
-      const h = 330;
       const c = getThemeColors();
+      ctx.clearRect(0, 0, cw, ch);
 
-      ctx.clearRect(0, 0, w, h);
-
-      ctx.strokeStyle = c.cardBorder;
-      ctx.lineWidth = 0.6;
+      ctx.strokeStyle = c.border;
+      ctx.lineWidth = 0.5;
       ctx.globalAlpha = 0.35;
-      for (let gx = 0; gx < w; gx += 40) {
-        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
-      }
-      for (let gy = 0; gy < h; gy += 40) {
-        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
-      }
+      for (let gx = 0; gx < cw; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, ch); ctx.stroke(); }
+      for (let gy = 0; gy < ch; gy += 40) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(cw, gy); ctx.stroke(); }
       ctx.globalAlpha = 1;
 
-      const holdCx = w * 0.48;
-      const holdCy = 86;
-      const holdRx = Math.min(w * 0.36, 195);
-      const holdRy = 48;
+      const holdCx = cw * 0.48, holdCy = 86;
+      const holdRx = Math.min(cw * 0.36, 195), holdRy = 48;
 
       ctx.save();
       ctx.setLineDash([6, 6]);
@@ -801,21 +632,16 @@
       ctx.fillText("HOLDING PATTERN UDARA (PRIORITY QUEUE)", holdCx, holdCy + 4);
 
       const rwLeft = 28;
-      const rw1Width = Math.max(170, (w - 56) * 0.64);
-      const rw2Width = Math.max(230, w - 56);
+      const rwWidths = [Math.max(170, (cw - 56) * 0.64), Math.max(230, cw - 56)];
       const rwY = [202, 272];
-      const rwWidths = [rw1Width, rw2Width];
 
       runways.forEach((rw, i) => {
-        const ry = rwY[i];
-        const rWidth = rwWidths[i];
+        const ry = rwY[i], rWidth = rwWidths[i];
         const isBusy = rw.activeFlight !== null;
-
         ctx.fillStyle = c.card;
         ctx.strokeStyle = isBusy ? c.warning : c.success;
         ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(rwLeft, ry - 18, rWidth, 36, 6);
+        drawRoundRect(rwLeft, ry - 18, rWidth, 36, 6);
         ctx.fill();
         ctx.stroke();
 
@@ -829,11 +655,6 @@
         ctx.stroke();
         ctx.restore();
 
-        ctx.fillStyle = c.muted;
-        for (let m = -11; m <= 11; m += 5.5) {
-          ctx.fillRect(rwLeft + 6, ry + m - 1, 10, 2);
-        }
-
         ctx.fillStyle = c.fg;
         ctx.font = "bold 12px monospace";
         ctx.textAlign = "left";
@@ -846,11 +667,10 @@
 
       if (rejectedFlash && rejectedFlash.timer > 0) {
         rejectedFlash.timer--;
-        const ry = rwY[rejectedFlash.runwayIdx];
         ctx.fillStyle = c.error;
         ctx.font = "bold 12px monospace";
         ctx.textAlign = "left";
-        ctx.fillText(rejectedFlash.text, rwLeft + 12, ry + 5);
+        ctx.fillText(rejectedFlash.text, rwLeft + 12, rwY[rejectedFlash.runwayIdx] + 5);
       }
 
       for (let idx = visualPlanes.length - 1; idx >= 0; idx--) {
@@ -859,38 +679,32 @@
 
         if (vp.state === 'holding') {
           const qIdx = priorityQueue.findIndex(q => q.id === vp.id);
-          vp.angle += 0.016;
+          vp.angle += 0.018;
           const x = holdCx + Math.cos(vp.angle) * holdRx;
           const y = holdCy + Math.sin(vp.angle) * holdRy;
           const tangent = Math.atan2(Math.cos(vp.angle) * holdRy, -Math.sin(vp.angle) * holdRx);
-          vp.x = x;
-          vp.y = y;
+          vp.x = x; vp.y = y;
 
           if (vp.priority === 3) {
-            const pulse = 12 + (tick % 24) * 0.6;
             ctx.strokeStyle = c.error;
             ctx.globalAlpha = Math.max(0, 1 - (tick % 24) / 24);
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.arc(x, y, pulse, 0, Math.PI * 2);
+            ctx.arc(x, y, 12 + (tick % 24) * 0.6, 0, Math.PI * 2);
             ctx.stroke();
             ctx.globalAlpha = 1;
           }
 
-          drawAirplaneIcon(x, y, tangent, pColor, 1.05);
-          const tag = qIdx >= 0 ? `#${qIdx + 1} ${vp.flightNum}` : vp.flightNum;
+          drawAirplaneIcon(x, y, tangent, pColor, 1.08);
           ctx.font = "bold 12px monospace";
           ctx.textAlign = "center";
           ctx.fillStyle = c.fg;
-          ctx.fillText(tag, x, y - 15);
+          ctx.fillText(qIdx >= 0 ? `#${qIdx + 1} ${vp.flightNum}` : vp.flightNum, x, y - 15);
 
         } else if (vp.state === 'landing') {
           vp.progress = Math.min(1, vp.progress + 0.022);
-          const ry = rwY[vp.targetRunwayIdx];
-          const rWidth = rwWidths[vp.targetRunwayIdx];
-          const touchX = rwLeft + 34;
-          const stopX = rwLeft + rWidth * 0.55;
-
+          const ry = rwY[vp.targetRunwayIdx], rWidth = rwWidths[vp.targetRunwayIdx];
+          const touchX = rwLeft + 34, stopX = rwLeft + rWidth * 0.55;
           let x, y, heading;
           if (vp.progress < 0.6) {
             const t = vp.progress / 0.6;
@@ -898,39 +712,21 @@
             x = vp.startX + (touchX - vp.startX) * ease;
             y = vp.startY + (ry - vp.startY) * ease;
             heading = Math.atan2(ry - vp.startY, touchX - vp.startX);
-
-            ctx.save();
-            ctx.setLineDash([4, 4]);
-            ctx.strokeStyle = pColor;
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(x, y);
-            ctx.lineTo(touchX, ry);
-            ctx.stroke();
-            ctx.restore();
           } else {
             const t = (vp.progress - 0.6) / 0.4;
-            const easeOut = 1 - Math.pow(1 - t, 2);
-            x = touchX + (stopX - touchX) * easeOut;
-            y = ry;
-            heading = 0;
+            x = touchX + (stopX - touchX) * (1 - Math.pow(1 - t, 2));
+            y = ry; heading = 0;
           }
-
-          vp.x = x;
-          vp.y = y;
+          vp.x = x; vp.y = y;
           drawAirplaneIcon(x, y, heading, pColor, 1.15);
           ctx.font = "bold 12px monospace";
           ctx.textAlign = "center";
           ctx.fillStyle = c.fg;
           ctx.fillText(vp.flightNum, x, y - 14);
-
-          if (vp.progress >= 1) {
-            vp.state = 'runway';
-          }
+          if (vp.progress >= 1) vp.state = 'runway';
 
         } else if (vp.state === 'runway') {
-          const ry = rwY[vp.targetRunwayIdx];
-          const rWidth = rwWidths[vp.targetRunwayIdx];
+          const ry = rwY[vp.targetRunwayIdx], rWidth = rwWidths[vp.targetRunwayIdx];
           const x = rwLeft + rWidth * 0.55;
           drawAirplaneIcon(x, ry, 0, pColor, 1.15);
           ctx.font = "bold 12px monospace";
@@ -940,12 +736,8 @@
 
         } else if (vp.state === 'departing') {
           vp.progress += 0.035;
-          const ry = rwY[vp.targetRunwayIdx];
-          const rWidth = rwWidths[vp.targetRunwayIdx];
-          const startX = rwLeft + rWidth * 0.55;
-          const endX = rwLeft + rWidth + 45;
-          const x = startX + (endX - startX) * vp.progress;
-
+          const ry = rwY[vp.targetRunwayIdx], rWidth = rwWidths[vp.targetRunwayIdx];
+          const x = (rwLeft + rWidth * 0.55) + (rWidth * 0.45 + 40) * vp.progress;
           ctx.globalAlpha = Math.max(0, 1 - vp.progress);
           drawAirplaneIcon(x, ry, 0, c.success, 1.1);
           ctx.font = "bold 12px monospace";
@@ -953,10 +745,7 @@
           ctx.fillStyle = c.success;
           ctx.fillText(`${vp.flightNum} -> BST`, x, ry - 14);
           ctx.globalAlpha = 1;
-
-          if (vp.progress >= 1) {
-            visualPlanes.splice(idx, 1);
-          }
+          if (vp.progress >= 1) visualPlanes.splice(idx, 1);
         }
       }
 
@@ -970,44 +759,31 @@
 
     function nextDemoStep() {
       if (demoStepIndex >= demoSteps.length) {
-        stopAutoDemo();
-        setNarrator("SELESAI", "Seluruh 10 langkah skenario demo selesai! Anda bisa lanjut mencoba tombol manual atau klik Reset.");
-        return;
+        demoStepIndex = 1; // Ulang siklus terus-menerus agar animasi tidak berhenti
       }
       const step = demoSteps[demoStepIndex];
       demoStepIndex++;
       document.getElementById("stepCounter").textContent = `Step ${demoStepIndex}/${demoSteps.length}`;
       setNarrator(step.badge, step.desc);
       step.action();
-
-      if (demoStepIndex >= demoSteps.length) {
-        stopAutoDemo();
-      }
     }
 
     function toggleAutoDemo() {
+      const btn = document.getElementById("btnAuto");
       if (autoTimer) {
-        stopAutoDemo();
+        clearInterval(autoTimer);
+        autoTimer = null;
+        btn.innerHTML = "&#9654; Putar Demo Otomatis";
       } else {
-        if (demoStepIndex >= demoSteps.length) {
-          resetSimulation();
-        }
-        document.getElementById("iconAuto").innerHTML = "&#10074;&#10074;";
-        document.getElementById("labelAuto").textContent = "Jeda Demo";
+        btn.innerHTML = "&#10074;&#10074; Jeda Demo";
         nextDemoStep();
-        autoTimer = setInterval(() => {
-          nextDemoStep();
-        }, 2600);
+        autoTimer = setInterval(nextDemoStep, 2600);
       }
     }
 
     function stopAutoDemo() {
-      if (autoTimer) {
-        clearInterval(autoTimer);
-        autoTimer = null;
-      }
-      document.getElementById("iconAuto").innerHTML = "&#9654;";
-      document.getElementById("labelAuto").textContent = "Putar Demo Otomatis";
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+      document.getElementById("btnAuto").innerHTML = "&#9654; Putar Demo Otomatis";
     }
 
     function manualEnqueue() {
@@ -1017,11 +793,9 @@
       const prio = parseInt(document.getElementById("selPrio").value, 10);
       if (!fn) return;
       enqueueFlight(fn, type, prio);
-      setNarrator("INPUT MANUAL", `Pesawat ${fn} (${type}) masuk Priority Queue dengan status ${prioShortText(prio)}.`);
-      const match = fn.match(/^([A-Z]+-)(\d+)$/);
-      if (match) {
-        document.getElementById("inpFlight").value = match[1] + (parseInt(match[2], 10) + 1);
-      }
+      setNarrator("MANUAL", `Pesawat ${fn} (${type}) masuk Priority Queue [${prioShortText(prio)}].`);
+      const m = fn.match(/^([A-Z]+-)(\d+)$/);
+      if (m) document.getElementById("inpFlight").value = m[1] + (parseInt(m[2], 10) + 1);
     }
 
     function manualAddCatalog() {
@@ -1029,18 +803,12 @@
       const t = document.getElementById("inpNewType").value.trim().toUpperCase();
       const len = parseInt(document.getElementById("inpNewLen").value, 10);
       if (addCatalogItem(t, len)) {
-        setNarrator("ARRAY BARU", `Berhasil menambah tipe ${t} (min runway ${len}m) ke Array Katalog.`);
+        setNarrator("ARRAY", `Berhasil menambah tipe ${t} (${len}m) ke Array Katalog.`);
         document.getElementById("inpNewType").value = "";
       }
     }
 
-    function toggleManualPanel() {
-      const p = document.getElementById("manualPanel");
-      p.classList.toggle("hidden");
-      p.classList.toggle("grid");
-    }
-
-    function resetSimulation() {
+    function resetSimulation(autoStart = false) {
       stopAutoDemo();
       catalog = [
         { type: "ATR72", minRunway: 1300 },
@@ -1061,17 +829,29 @@
       rejectedFlash = null;
       demoStepIndex = 0;
 
-      document.getElementById("stepCounter").textContent = `Step 0/${demoSteps.length}`;
       document.getElementById("bstSearchStatus").classList.add("hidden");
-      setNarrator("SIAP", "Simulasi direset. Klik 'Putar Demo Otomatis' atau masukkan pesawat secara manual.");
       syncTypeDropdown();
       renderAll();
+
+      if (autoStart) {
+        // Langsung isi pesawat awal & jalankan animasi otomatis begitu file dibuka!
+        nextDemoStep();
+        nextDemoStep();
+        document.getElementById("btnAuto").innerHTML = "&#10074;&#10074; Jeda Demo";
+        autoTimer = setInterval(nextDemoStep, 2600);
+      } else {
+        document.getElementById("stepCounter").textContent = `Step 0/${demoSteps.length}`;
+        setNarrator("SIAP", "Simulasi direset. Klik 'Putar Demo Otomatis' untuk memulai.");
+      }
     }
 
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
+    }
     window.addEventListener("resize", resizeCanvas);
 
     resizeCanvas();
-    resetSimulation();
+    resetSimulation(true); // Auto-play langsung menyala saat halaman dibuka!
     requestAnimationFrame(animateFrame);
   </script>
 </body>
