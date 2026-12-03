@@ -5,7 +5,7 @@ Proyek tugas besar struktur data yang mensimulasikan manajemen lalu lintas udara
 ### 🎬 Live Demo Animasi Simulasi
 [![Buka Live Demo Animasi](https://img.shields.io/badge/%E2%96%B6%EF%B8%8F_BUKA_LIVE_DEMO_ANIMASI-Klik_Di_Sini-2563eb?style=for-the-badge)](https://htmlpreview.github.io/?https://github.com/ferdyandhestafirmansyah-boop/Air-Traffic-Control/blob/main/atc_simulation.html)
 
-👉 **Link Alternatif Langsung:** [Jalankan Animasi Simulasi ATC di Browser](https://htmlpreview.github.io/?https://github.com/ferdyandhestafirmansyah-boop/Air-Traffic-Control/blob/main/atc_simulation.html) *(atau buka file `atc_simulation.html` langsung secara offline di komputer)*
+👉 **Link Alternatif Langsung:** [Jalankan Animasi Simulasi ATC di Browser](https://htmlpreview.github.io/?https://github.com/ferdyandhestafirmansyah-boop/Air-Traffic-Control/blob/main/atc_simulation.html) 
 
 ---
 
