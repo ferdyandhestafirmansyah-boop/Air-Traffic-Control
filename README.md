@@ -2,6 +2,11 @@
 
 Proyek tugas besar struktur data yang mensimulasikan manajemen lalu lintas udara di bandara secara terpadu, mulai dari validasi pesawat, antrean holding pattern di udara dengan prioritas urutan penanganan darurat, alokasi landasan pacu secara *real-time*, hingga pengarsipan riwayat pendaratan harian.
 
+### 🎬 Live Demo Animasi Simulasi
+[![Buka Live Demo Animasi](https://img.shields.io/badge/%E2%96%B6%EF%B8%8F_BUKA_LIVE_DEMO_ANIMASI-Klik_Di_Sini-2563eb?style=for-the-badge)](https://htmlpreview.github.io/?https://github.com/ferdyandhestafirmansyah-boop/Air-Traffic-Control/blob/main/atc_simulation.html)
+
+👉 **Link Alternatif Langsung:** [Jalankan Animasi Simulasi ATC di Browser](https://htmlpreview.github.io/?https://github.com/ferdyandhestafirmansyah-boop/Air-Traffic-Control/blob/main/atc_simulation.html) *(atau buka file `atc_simulation.html` langsung secara offline di komputer)*
+
 ---
 
 ## 👥 Anggota Kelompok
@@ -34,11 +39,12 @@ Antrean ruang udara (*Priority Queue*) dibagi menjadi 3 level kegentingan:
 ## 📁 Struktur File Proyek
 
 ```text
-├── AirportSystem.h    # Deklarasi struct, konstanta, dan prototipe fungsi
-├── AirportSystem.cpp  # Implementasi logika struktur data (Array, Queue, MLL, BST)
-├── main.cpp           # Menu interaktif CLI dan skenario simulasi
-├── .gitignore         # Mencegah file executable (.exe) ikut ter-upload
-└── README.md          # Dokumentasi proyek
+├── AirportSystem.h      # Deklarasi struct, konstanta, dan prototipe fungsi
+├── AirportSystem.cpp    # Implementasi logika struktur data (Array, Queue, MLL, BST)
+├── main.cpp             # Menu interaktif CLI dan skenario simulasi
+├── atc_simulation.html  # Dashboard animasi visual interaktif (bisa dibuka offline di browser)
+├── .gitignore           # Mencegah file executable (.exe) ikut ter-upload
+└── README.md            # Dokumentasi proyek
 ```
 
 ---
