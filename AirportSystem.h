@@ -1,9 +1,20 @@
+// ============================================================
+// AirportSystem.h - Deklarasi struktur data Sistem ATC Bandara
+// Progress 2
+//
+// Empat struktur data yang dipakai:
+//   1. Array              -> katalog tipe pesawat
+//   2. Priority Queue     -> antrean pesawat di udara (linked list)
+//   3. Multi-Linked List  -> landasan pacu (parent) dan pesawat aktif (child)
+//   4. Binary Search Tree -> arsip pendaratan, diurutkan nomor penerbangan
+// ============================================================
 #ifndef AIRPORT_SYSTEM_H
 #define AIRPORT_SYSTEM_H
 
 #include <string>
 
 
+// Tingkat prioritas pesawat: makin besar angkanya, makin didahulukan
 enum FlightPriority {
     PRIORITY_NORMAL = 1,         // Level 1
     PRIORITY_PAN_PAN_MEDIS = 2,  // Level 2
@@ -11,6 +22,8 @@ enum FlightPriority {
 };
 
 
+// ---------- 1. ARRAY: katalog tipe pesawat ----------
+// Satu elemen katalog: tipe pesawat dan panjang landasan minimumnya (meter)
 struct AircraftSpec {
     std::string type;
     int minRunway;
@@ -26,6 +39,8 @@ int getRequiredRunway(const std::string& type);
 std::string getPriorityLabel(int priority);
 
 
+// ---------- 2. PRIORITY QUEUE: antrean di udara ----------
+// Satu node = satu pesawat yang sedang menunggu (holding pattern)
 struct QueueNode {
     std::string flightNum;
     std::string type;
@@ -33,6 +48,8 @@ struct QueueNode {
     QueueNode* next;
 };
 
+// Head selalu pesawat dengan prioritas tertinggi.
+// Prioritas sama -> urutan datang (FIFO).
 struct PriorityQueue {
     QueueNode* head;
 
@@ -44,12 +61,16 @@ struct PriorityQueue {
 };
 
 
+// ---------- 3. MULTI-LINKED LIST: landasan pacu ----------
+// Child: pesawat yang sedang memakai sebuah landasan
 struct ChildFlight {
     std::string flightNum;
     std::string type;
     int priority;
 };
 
+// Parent: satu landasan. 'next' menghubungkan ke landasan berikutnya,
+// 'activeFlight' menunjuk pesawat yang aktif (nullptr = landasan kosong)
 struct Runway {
     std::string name;
     int length;
@@ -62,6 +83,8 @@ void allocateRunway(Runway* headRunway, PriorityQueue& pq);
 void finishLanding(Runway* headRunway, struct BSTNode*& archiveRoot);
 
 
+// ---------- 4. BINARY SEARCH TREE: arsip penerbangan ----------
+// Kunci: flightNum. Lebih kecil ke kiri, lebih besar ke kanan
 struct BSTNode {
     std::string flightNum;
     std::string type;
@@ -74,4 +97,4 @@ BSTNode* insertBST(BSTNode* root, std::string fn, std::string type, int priority
 void printArsip(BSTNode* root);
 BSTNode* searchBST(BSTNode* root, std::string fn);
 
-#endif 
+#endif

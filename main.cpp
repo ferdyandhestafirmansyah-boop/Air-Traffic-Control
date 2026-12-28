@@ -1,8 +1,13 @@
+// ============================================================
+// main.cpp - Program utama (menu interaktif) Sistem ATC Bandara
+// Progress 2
+// ============================================================
 #include <iostream>
 #include "AirportSystem.h"
 
 using namespace std;
 
+// Menampilkan daftar menu (menu 1-8, 0 untuk keluar)
 void tampilkanMenu() {
     cout << "\n==============================================" << endl;
     cout << "       SISTEM AIR TRAFFIC CONTROL (ATC)       " << endl;
@@ -19,6 +24,7 @@ void tampilkanMenu() {
     cout << "Pilih menu [0-8]: ";
 }
 
+// Alur: siapkan antrean, arsip, dan 2 landasan, lalu ulangi menu sampai memilih 0
 int main() {
     PriorityQueue airQueue;
     BSTNode* archiveRoot = nullptr;
@@ -27,6 +33,7 @@ int main() {
     Runway* r2 = new Runway{"Runway 02 (Panjang)", 3500, nullptr, nullptr};
     Runway* r1 = new Runway{"Runway 01 (Pendek)",  2200, nullptr, r2};
 
+    // Perulangan menu. Input non-angka dibersihkan agar tidak looping tanpa henti
     int pilihan;
     do {
         tampilkanMenu();
@@ -37,6 +44,7 @@ int main() {
         }
 
         switch (pilihan) {
+            // Menu 1: tambah tipe pesawat ke katalog (Array)
             case 1: {
                 string tipe;
                 int minRunway;
@@ -51,10 +59,12 @@ int main() {
                 break;
             }
 
+            // Menu 2: tampilkan katalog (Array)
             case 2:
                 displayCatalog();
                 break;
 
+            // Menu 3: input banyak pesawat sekaligus, masuk ke Priority Queue
             case 3: {
                 int jumlah;
                 cout << "\n===============================================" << endl;
@@ -116,20 +126,24 @@ int main() {
                 break;
             }
 
+            // Menu 4: lihat antrean udara (Priority Queue) dan landasan (Multi-Linked List)
             case 4:
                 airQueue.display();
                 displayRunways(r1);
                 break;
 
+            // Menu 5: alokasikan pesawat terdepan ke landasan
             case 5:
                 allocateRunway(r1, airQueue);
                 break;
 
+            // Menu 6: selesaikan pendaratan dan pindahkan ke arsip (BST)
             case 6:
                 cout << "\n-- Menyelesaikan Pendaratan --" << endl;
                 finishLanding(r1, archiveRoot);
                 break;
 
+            // Menu 7: laporan harian terurut (BST in-order)
             case 7:
                 cout << "\n=== BUKU ARSIP HARIAN PENERBANGAN (BST IN-ORDER) ===" << endl;
                 if (!archiveRoot) {
@@ -139,6 +153,7 @@ int main() {
                 }
                 break;
 
+            // Menu 8: cari riwayat penerbangan di arsip (BST search)
             case 8: {
                 string cariFn;
                 cout << "\nMasukkan Nomor Penerbangan yang ingin dicari (misal: GA-402): ";

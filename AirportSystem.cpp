@@ -1,3 +1,7 @@
+// ============================================================
+// AirportSystem.cpp - Implementasi logika Sistem ATC Bandara
+// Progress 2
+// ============================================================
 #include "AirportSystem.h"
 #include <iostream>
 
@@ -11,6 +15,8 @@ AircraftSpec catalog[MAX_CATALOG] = {
 };
 int catalogCount = 3; // Jumlah terisi saat ini
 
+// Menambah tipe baru ke katalog. Ditolak jika array penuh atau tipe sudah ada.
+// Return true jika berhasil.
 bool addAircraftSpec(const string& type, int minRunway) {
     if (catalogCount >= MAX_CATALOG) {
         cout << "[ERROR] Kapasitas Array Katalog Penuh!" << endl;
@@ -28,6 +34,7 @@ bool addAircraftSpec(const string& type, int minRunway) {
     return true;
 }
 
+// Menampilkan seluruh isi katalog dengan perulangan dari indeks 0
 void displayCatalog() {
     cout << "\n=== BUKU KATALOG SPESIFIKASI PESAWAT (ARRAY) ===" << endl;
     for (int i = 0; i < catalogCount; i++) {
@@ -36,6 +43,8 @@ void displayCatalog() {
     }
 }
 
+// Pencarian linear O(n). Mengembalikan panjang landasan minimum,
+// atau -1 jika tipe tidak ada di katalog (dipakai untuk validasi input)
 int getRequiredRunway(const string& type) {
     for (int i = 0; i < catalogCount; i++) {
         if (catalog[i].type == type) {
@@ -45,6 +54,7 @@ int getRequiredRunway(const string& type) {
     return -1;
 }
 
+// Mengubah angka prioritas menjadi label yang mudah dibaca
 string getPriorityLabel(int priority) {
     switch (priority) {
         case PRIORITY_MAYDAY_KRITIS:
@@ -66,6 +76,9 @@ bool PriorityQueue::isEmpty() {
     return head == nullptr;
 }
 
+// Menyisipkan pesawat sesuai prioritas. Kompleksitas O(n).
+// Tanda '>=' pada while menjaga FIFO: pesawat baru ditaruh di belakang
+// pesawat lain yang prioritasnya sama.
 void PriorityQueue::enqueue(string fn, string type, int priority) {
     QueueNode* newNode = new QueueNode{fn, type, priority, nullptr};
 
@@ -82,6 +95,8 @@ void PriorityQueue::enqueue(string fn, string type, int priority) {
     }
 }
 
+// Mengeluarkan pesawat terdepan (head). Kompleksitas O(1).
+// Pemanggil bertanggung jawab melakukan delete pada node yang dikembalikan.
 QueueNode* PriorityQueue::dequeue() {
     if (head == nullptr) return nullptr;
     QueueNode* temp = head;
@@ -105,6 +120,7 @@ void PriorityQueue::display() {
 }
 
 // 3. Implementasi MLL
+// Menelusuri semua landasan lewat pointer next, lalu menampilkan statusnya
 void displayRunways(Runway* headRunway) {
     cout << "\n--- PETA LANDASAN PACU (MULTI-LINKED LIST) ---" << endl;
     Runway* curr = headRunway;
@@ -121,6 +137,8 @@ void displayRunways(Runway* headRunway) {
     }
 }
 
+// Mengalokasikan SATU pesawat terdepan ke landasan pertama yang kosong
+// dan cukup panjang. Jika tidak ada yang cocok, pesawat tetap di antrean.
 void allocateRunway(Runway* headRunway, PriorityQueue& pq) {
     if (pq.isEmpty()) {
         cout << "[INFO] Tidak ada pesawat dalam antrean di udara." << endl;
@@ -150,6 +168,8 @@ void allocateRunway(Runway* headRunway, PriorityQueue& pq) {
     cout << "\n[GAGAL] Tidak ada landasan kosong yang cukup panjang untuk pesawat terdepan saat ini!" << endl;
 }
 
+// Menyelesaikan pendaratan semua landasan yang terisi: data pesawat
+// dipindahkan ke arsip BST, child dihapus, dan landasan kosong kembali.
 void finishLanding(Runway* headRunway, BSTNode*& archiveRoot) {
     bool adaPesawat = false;
     Runway* curr = headRunway;
@@ -171,6 +191,7 @@ void finishLanding(Runway* headRunway, BSTNode*& archiveRoot) {
 }
 
 // 4. Implementasi BST
+// Menyisipkan data secara rekursif. Nomor penerbangan yang sama tidak disimpan dua kali.
 BSTNode* insertBST(BSTNode* root, string fn, string type, int priority) {
     if (root == nullptr) {
         return new BSTNode{fn, type, priority, nullptr, nullptr};
@@ -180,6 +201,7 @@ BSTNode* insertBST(BSTNode* root, string fn, string type, int priority) {
     return root;
 }
 
+// In-order traversal (kiri, akar, kanan): hasil otomatis terurut menurut nomor penerbangan
 void printArsip(BSTNode* root) {
     if (root == nullptr) return;
     printArsip(root->left);
@@ -188,6 +210,8 @@ void printArsip(BSTNode* root) {
     printArsip(root->right);
 }
 
+// Pencarian rekursif. Rata-rata O(log n), terburuk O(n) jika pohon tidak seimbang.
+// Mengembalikan nullptr jika data tidak ditemukan.
 BSTNode* searchBST(BSTNode* root, string fn) {
     if (root == nullptr || root->flightNum == fn) return root;
     if (fn < root->flightNum) return searchBST(root->left, fn);
