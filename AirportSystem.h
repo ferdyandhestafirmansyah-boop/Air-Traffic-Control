@@ -33,6 +33,16 @@ const int MAX_CATALOG = 20; // Kapasitas Array
 extern AircraftSpec catalog[MAX_CATALOG];
 extern int catalogCount;
 
+struct PriorityQueue;
+struct Runway;
+struct BSTNode;
+
+std::string toUpperStr(const std::string& text);
+int readInt(const std::string& prompt);
+int readIntInRange(const std::string& prompt, int minVal, int maxVal);
+std::string findFlightLocation(const std::string& fn, const PriorityQueue& pq, Runway* headRunway, BSTNode* archiveRoot);
+bool isFlightExists(const std::string& fn, const PriorityQueue& pq, Runway* headRunway, BSTNode* archiveRoot);
+
 bool addAircraftSpec(const std::string& type, int minRunway);
 void displayCatalog();
 int getRequiredRunway(const std::string& type);
@@ -78,9 +88,11 @@ struct Runway {
     Runway* next;              
 };
 
+int countRunways(Runway* headRunway);
+int countActiveRunways(Runway* headRunway);
 void displayRunways(Runway* headRunway);
 void allocateRunway(Runway* headRunway, PriorityQueue& pq);
-void finishLanding(Runway* headRunway, struct BSTNode*& archiveRoot);
+void finishLanding(Runway* headRunway, BSTNode*& archiveRoot, int targetRunway = -1);
 
 
 // ---------- 4. BINARY SEARCH TREE: arsip penerbangan ----------

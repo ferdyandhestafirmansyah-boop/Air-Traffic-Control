@@ -21,7 +21,6 @@ void tampilkanMenu() {
     cout << "7. Lihat Laporan Harian Terurut " << endl;
     cout << "8. Cari Riwayat Penerbangan " << endl;
     cout << "0. Keluar" << endl;
-    cout << "Pilih menu [0-8]: ";
 }
 
 // Alur: siapkan antrean, arsip, dan 2 landasan, lalu ulangi menu sampai memilih 0
@@ -37,24 +36,28 @@ int main() {
     int pilihan;
     do {
         tampilkanMenu();
-        if (!(cin >> pilihan)) {
-            cin.clear();
-            cin.ignore(1000, '\n');
-            continue;
+        pilihan = readInt("Pilih menu [0-8]: ");
+        if (cin.eof()) {
+            break;
         }
 
         switch (pilihan) {
             // Menu 1: tambah tipe pesawat ke katalog (Array)
             case 1: {
                 string tipe;
-                int minRunway;
                 cout << "\n-- Tambah Spesifikasi Pesawat Baru --" << endl;
                 cout << "Masukkan Tipe Pesawat (misal: B737 / CRJ1000): ";
                 cin >> tipe;
-                cout << "Kebutuhan Panjang Landasan (meter): ";
-                cin >> minRunway;
+                tipe = toUpperStr(tipe);
+
+                int minRunway = readInt("Kebutuhan Panjang Landasan (meter): ");
+                while (minRunway <= 0 && !cin.eof()) {
+                    cout << "[!] Panjang landasan harus lebih dari 0 meter." << endl;
+                    minRunway = readInt("Kebutuhan Panjang Landasan (meter): ");
+                }
+
                 if (addAircraftSpec(tipe, minRunway)) {
-                    cout << ">> Tipe pesawat berhasil ditambahkan ke Katalog!" << endl;
+                    cout << ">> Tipe pesawat " << tipe << " berhasil ditambahkan ke Katalog!" << endl;
                 }
                 break;
             }
@@ -66,15 +69,17 @@ int main() {
 
             // Menu 3: input banyak pesawat sekaligus, masuk ke Priority Queue
             case 3: {
-                int jumlah;
                 cout << "\n===============================================" << endl;
                 cout << "     INPUT PESAWAT      " << endl;
                 cout << "===============================================" << endl;
-                cout << "Berapa banyak pesawat yang ingin dimasukkan?: ";
-                cin >> jumlah;
+                int jumlah = readInt("Berapa banyak pesawat yang ingin dimasukkan? (0 untuk batal): ");
+                while (jumlah < 0 && !cin.eof()) {
+                    cout << "[!] Jumlah pesawat tidak boleh negatif." << endl;
+                    jumlah = readInt("Berapa banyak pesawat yang ingin dimasukkan? (0 untuk batal): ");
+                }
 
-                if (jumlah <= 0) {
-                    cout << "[INFO] Jumlah tidak valid atau dibatalkan." << endl;
+                if (jumlah == 0) {
+                    cout << "[INFO] Input pesawat dibatalkan." << endl;
                     break;
                 }
 
@@ -83,22 +88,34 @@ int main() {
 
                 for (int i = 1; i <= jumlah; i++) {
                     string fn, tipe;
-                    int prioritas;
 
                     cout << "\n-----------------------------------------------" << endl;
                     cout << "Data Pesawat ke-" << i << " dari " << jumlah << ":" << endl;
                     cout << "-----------------------------------------------" << endl;
-                    cout << "Nomor Penerbangan (misal: GA-101) : ";
-                    cin >> fn;
+
+                    while (true) {
+                        cout << "Nomor Penerbangan (misal: GA-101) : ";
+                        cin >> fn;
+                        fn = toUpperStr(fn);
+
+                        string lokasi = findFlightLocation(fn, airQueue, r1, archiveRoot);
+                        if (lokasi.empty()) {
+                            break;
+                        }
+                        cout << "[!] Nomor penerbangan '" << fn << "' sudah terdaftar di " << lokasi
+                             << ". Gunakan nomor lain." << endl;
+                    }
 
                     cout << "Tipe Pesawat (sesuai katalog di atas) : ";
                     cin >> tipe;
+                    tipe = toUpperStr(tipe);
 
-                    // Validasi: Jika tipe salah ketik, minta input ulang langsung
+                    // Validasi: Jika tipe salah ketik, minta input ulang langsung (case-insensitive)
                     int req = getRequiredRunway(tipe);
                     while (req == -1) {
                         cout << "[!] Tipe '" << tipe << "' tidak ada di katalog. Masukkan tipe yang valid: ";
                         cin >> tipe;
+                        tipe = toUpperStr(tipe);
                         req = getRequiredRunway(tipe);
                     }
 
@@ -106,13 +123,7 @@ int main() {
                     cout << "  1. Normal" << endl;
                     cout << "  2. Pan-Pan (Darurat Medis)" << endl;
                     cout << "  3. Mayday (Bahan Bakar Kritis / Mesin Rusak)" << endl;
-                    cout << "Pilih Tingkat [1-3]: ";
-                    cin >> prioritas;
-
-                    if (prioritas < 1 || prioritas > 3) {
-                        cout << "[!] Pilihan di luar rentang, otomatis diset ke 1 (Normal)." << endl;
-                        prioritas = 1;
-                    }
+                    int prioritas = readIntInRange("Pilih Tingkat [1-3]: ", 1, 3);
 
                     airQueue.enqueue(fn, tipe, prioritas);
                     cout << ">> " << fn << " (" << tipe << ") berhasil dimasukkan ke holding pattern!" << endl;
@@ -137,11 +148,31 @@ int main() {
                 allocateRunway(r1, airQueue);
                 break;
 
-            // Menu 6: selesaikan pendaratan dan pindahkan ke arsip (BST)
-            case 6:
+            // Menu 6: selesaikan pendaratan per landasan / semua dan pindahkan ke arsip (BST)
+            case 6: {
                 cout << "\n-- Menyelesaikan Pendaratan --" << endl;
-                finishLanding(r1, archiveRoot);
+                if (countActiveRunways(r1) == 0) {
+                    cout << "[INFO] Semua landasan sedang kosong, tidak ada pesawat yang sedang mendarat." << endl;
+                    break;
+                }
+
+                int totalRunway = countRunways(r1);
+                int opsiSemua = totalRunway + 1;
+
+                displayRunways(r1);
+                cout << opsiSemua << ". Selesaikan SEMUA landasan aktif sekaligus" << endl;
+                cout << "0. Batal / Kembali ke menu utama" << endl;
+
+                int pilihRunway = readIntInRange("Pilih landasan [0-" + to_string(opsiSemua) + "]: ", 0, opsiSemua);
+                if (pilihRunway == 0) {
+                    cout << "[INFO] Dibatalkan." << endl;
+                } else if (pilihRunway == opsiSemua) {
+                    finishLanding(r1, archiveRoot, -1);
+                } else {
+                    finishLanding(r1, archiveRoot, pilihRunway);
+                }
                 break;
+            }
 
             // Menu 7: laporan harian terurut (BST in-order)
             case 7:
@@ -158,6 +189,7 @@ int main() {
                 string cariFn;
                 cout << "\nMasukkan Nomor Penerbangan yang ingin dicari (misal: GA-402): ";
                 cin >> cariFn;
+                cariFn = toUpperStr(cariFn);
                 BSTNode* hasil = searchBST(archiveRoot, cariFn);
                 if (hasil) {
                     cout << "\n>> DATA DITEMUKAN DI ARSIP <<" << endl;
