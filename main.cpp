@@ -7,7 +7,7 @@
 
 using namespace std;
 
-// Menampilkan daftar menu (menu 1-8, 0 untuk keluar)
+// Menampilkan daftar menu  (menu 1-8, 0 untuk keluar)
 void tampilkanMenu() {
     cout << "\n==============================================" << endl;
     cout << "       SISTEM AIR TRAFFIC CONTROL (ATC)       " << endl;
